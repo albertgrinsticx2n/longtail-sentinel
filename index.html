@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LongTail Sentinel — Solana Long-Tail Screener + AI Monitor</title>
+<meta name="description" content="Solana long-tail token and tokenized-stock screener with AI monitoring agent, risk position sizing and paper trading. Data by CoinGecko API." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">◎</div>
+    <div>
+      <h1>LongTail Sentinel</h1>
+      <p>Solana long-tail screener · AI monitoring agent · paper trading</p>
+    </div>
+  </div>
+  <div class="top-meta">
+    <span class="badge solana">◎ Solana</span>
+    <span class="badge" id="dataModeBadge">Sample mode · offline</span>
+    <span class="badge deadline" id="countdown">Deadline …</span>
+    <div class="clock" id="clock">--:--:-- UTC</div>
+  </div>
+</header>
+
+<div class="attribution" role="note">
+  <strong>Data by CoinGecko API</strong>
+  <span id="attributionNote">Prototype uses a bundled sample dataset so it runs offline. Add a CoinGecko API key in <code>config.js</code> to switch the fetch layer to live data.</span>
+</div>
+
+<section class="stats" aria-label="Desk summary">
+  <div class="stat"><span>Tokens scanned</span><strong id="statScanned">—</strong><small>Solana long-tail + tokenized stocks</small></div>
+  <div class="stat"><span>Active agent alerts</span><strong id="statAlerts">—</strong><small>Rule-based, with reasoning</small></div>
+  <div class="stat"><span>Watchlist</span><strong id="statWatch">0</strong><small>Star tokens to monitor closely</small></div>
+  <div class="stat"><span>Paper P&amp;L</span><strong id="statPnl">$0.00</strong><small id="statPnlSub">No paper trades yet</small></div>
+</section>
+
+<main class="layout">
+  <!-- Screener -->
+  <section class="panel screener" aria-label="Token screener">
+    <div class="panel-head">
+      <div>
+        <h2>Screener</h2>
+        <p>Sort by Sentinel Score to surface liquid momentum — and filter out thin traps. <em>Data by CoinGecko API</em></p>
+      </div>
+      <button class="btn primary" id="tickBtn" type="button">↻ Simulate market tick</button>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search symbol or name… e.g. NVDAx, JUP, BONK" aria-label="Search tokens" />
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="all">All categories</option>
+        <option value="Tokenized Stock">Tokenized Stocks</option>
+        <option value="DeFi">DeFi</option>
+        <option value="Meme">Meme</option>
+        <option value="Infrastructure">Infrastructure</option>
+        <option value="AI">AI</option>
+      </select>
+      <select id="riskFilter" aria-label="Filter by risk">
+        <option value="all">All risk levels</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+        <option value="Extreme">Extreme</option>
+      </select>
+      <label class="check"><input type="checkbox" id="watchOnly" /> Watchlist only</label>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tokenTable">
+        <thead>
+          <tr>
+            <th data-sort="symbol">Token ↕</th>
+            <th data-sort="price">Price ↕</th>
+            <th data-sort="change24h">24h ↕</th>
+            <th data-sort="volume24h">Volume 24h ↕</th>
+            <th data-sort="liquidityScore">Liquidity ↕</th>
+            <th data-sort="momentumScore">Momentum ↕</th>
+            <th data-sort="sentinelScore">Sentinel ↕</th>
+            <th data-sort="risk">Risk ↕</th>
+            <th>Trend</th>
+            <th>Watch</th>
+            <th>Paper</th>
+          </tr>
+        </thead>
+        <tbody id="tokenBody"></tbody>
+      </table>
+      <p class="empty" id="emptyState" hidden>No tokens match your filters. Clear search or choose “All”.</p>
+    </div>
+    <p class="footnote">Scores are transparent heuristics (see detail panel), not financial advice. Sample prices are illustrative — live mode pulls CoinGecko markets data for Solana assets.</p>
+  </section>
+
+  <!-- Right column -->
+  <aside class="side">
+    <section class="panel detail" aria-label="Selected token detail">
+      <div class="panel-head"><h2>Token detail</h2><span class="badge" id="detailBadge">Select a token</span></div>
+      <div id="detailBody"><p class="muted">Click any row in the screener. The agent explains its score, risks, and a 1%-rule position size here.</p></div>
+    </section>
+
+    <section class="panel agent" aria-label="AI monitoring agent">
+      <div class="panel-head">
+        <div><h2>🤖 Sentinel Agent</h2><p id="agentStatus">Monitoring 20 Solana assets · rules armed</p></div>
+        <button class="btn" id="rescanBtn" type="button">Rescan</button>
+      </div>
+      <div class="alert-feed" id="alertFeed" aria-live="polite"></div>
+      <p class="footnote">Agent = deterministic rule engine in this prototype (momentum breakout, thin-liquidity trap, volatility spike, tokenized-stock move, score upgrade). Each alert shows its reasoning so a human can audit it. LLM summarisation is a roadmap item — see README.</p>
+    </section>
+  </aside>
+</main>
+
+<section class="layout bottom">
+  <section class="panel calc" aria-label="Position size calculator">
+    <div class="panel-head"><div><h2>Position-size calculator</h2><p>1% risk rule: risk a fixed slice of capital if your stop is hit. Never size by “how much I want to make”.</p></div></div>
+    <form id="calcForm" class="calc-grid">
+      <label>Capital (USD)<input name="capital" type="number" min="0" step="any" value="10000" /></label>
+      <label>Risk per trade (%)<input name="riskPct" type="number" min="0" step="0.1" value="1" /></label>
+      <label>Entry price<input name="entry" type="number" min="0" step="any" placeholder="Select a token" /></label>
+      <label>Stop price<input name="stop" type="number" min="0" step="any" placeholder="e.g. 8% below entry" /></label>
+      <label>Target (R multiple)<input name="rr" type="number" min="0" step="0.5" value="2" /></label>
+      <label>Direction
+        <select name="side"><option value="long">Long</option><option value="short">Short</option></select>
+      </label>
+    </form>
+    <div class="calc-out" id="calcOut"><p class="muted">Pick a token above, then adjust stop/target. Suggested size appears here instantly.</p></div>
+    <div class="calc-actions">
+      <button class="btn" id="stop8Btn" type="button">Set stop −8% (long)</button>
+      <button class="btn primary" id="paperFromCalcBtn" type="button">Paper-trade this size →</button>
+    </div>
+  </section>
+
+  <section class="panel paper" aria-label="Paper trade log">
+    <div class="panel-head">
+      <div><h2>Paper-trade log</h2><p>Practice without real funds. Positions mark to the current (sample / ticked) price.</p></div>
+      <button class="btn danger" id="clearPaperBtn" type="button">Clear log</button>
+    </div>
+    <div id="paperSummary" class="paper-summary"></div>
+    <div class="table-wrap small">
+      <table>
+        <thead><tr><th>Time</th><th>Token</th><th>Side</th><th>Entry</th><th>Size</th><th>Now</th><th>P&amp;L</th><th></th></tr></thead>
+        <tbody id="paperBody"></tbody>
+      </table>
+      <p class="empty" id="paperEmpty">No paper trades yet. Use “Paper” in the screener or the calculator.</p>
+    </div>
+  </section>
+</section>
+
+<footer>
+  <p><strong>LongTail Sentinel</strong> — Superteam × CoinGecko Long Tail hackathon prototype · Track: AI agents + Trading / financial markets · Deadline: Tue 2026-12-15 23:59 UTC · Submit on Superteam Earn</p>
+  <p>Data by CoinGecko API · Solana tokenized stocks &amp; long-tail tokens · Paper trading only — not financial advice, no real orders are placed.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

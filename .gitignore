@@ -1,0 +1,15 @@
+# Secrets — never commit API keys
+.env
+.env.*
+*.key
+config.local.js
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build / deps (app is zero-build; listed for safety)
+node_modules/
+dist/
