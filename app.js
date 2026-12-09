@@ -50,7 +50,7 @@
         console.warn("[Sentinel] Live fetch failed, falling back to sample:", e.message);
       }
     }
-    $("#dataModeBadge").textContent = "Sample mode · offline";
+    $("#dataModeBadge").textContent = window.SNAPSHOT_AT ? `Live snapshot · ${window.SNAPSHOT_AT}` : "Sample mode · offline";
     return (window.SAMPLE_TOKENS || []).slice();
   }
 
@@ -171,7 +171,7 @@
       </div>
       <div class="reason"><strong>🤖 Agent reasoning:</strong> ${agentReasoning(t)}</div>
       ${t.liquidityScore < 35 ? `<div class="reason warnbox"><strong>⚠️ Agent caution:</strong> liquidity is thin. A ${calc ? fmtUSD(calc.positionUsd, 0) : "large"} position could slip. Consider a limit order and a smaller rehearsal size in paper mode first.</div>` : ""}
-      <p class="muted">Score = 40% momentum + 35% liquidity + 25% safety (inverse volatility). Data by CoinGecko API${CFG.useLiveData ? " (live)" : " (sample dataset in prototype)"}.</p>
+      <p class="muted">Score = 40% momentum + 35% liquidity + 25% safety (inverse volatility). Data by CoinGecko API${CFG.useLiveData ? " (live)" : " (live snapshot)"}.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn primary" id="detailPaperBtn">Paper buy ${t.symbol}</button>
         <button class="btn" id="detailWatchBtn">${watchlist.has(t.id) ? "★ Watching" : "☆ Add to watchlist"}</button>

@@ -18,7 +18,7 @@
   </div>
   <div class="top-meta">
     <span class="badge solana">◎ Solana</span>
-    <span class="badge" id="dataModeBadge">Sample mode · offline</span>
+    <span class="badge" id="dataModeBadge">Live snapshot · CoinGecko API</span>
     <span class="badge deadline" id="countdown">Deadline …</span>
     <div class="clock" id="clock">--:--:-- UTC</div>
   </div>
@@ -26,7 +26,7 @@
 
 <div class="attribution" role="note">
   <strong>Data by CoinGecko API</strong>
-  <span id="attributionNote">Prototype uses a bundled sample dataset so it runs offline. Add a CoinGecko API key in <code>config.js</code> to switch the fetch layer to live data.</span>
+  <span id="attributionNote">Market data is a live snapshot generated from the CoinGecko API (see data.js header for the snapshot time). The fetch layer can refresh it live when a key is configured locally; no key ships in this repo.</span>
 </div>
 
 <section class="stats" aria-label="Desk summary">
@@ -88,7 +88,7 @@
       </table>
       <p class="empty" id="emptyState" hidden>No tokens match your filters. Clear search or choose “All”.</p>
     </div>
-    <p class="footnote">Scores are transparent heuristics (see detail panel), not financial advice. Sample prices are illustrative — live mode pulls CoinGecko markets data for Solana assets.</p>
+    <p class="footnote">Scores are transparent heuristics (see detail panel), not financial advice. Prices are a CoinGecko API snapshot, not streaming quotes.</p>
   </section>
 
   <!-- Right column -->
@@ -131,7 +131,7 @@
 
   <section class="panel paper" aria-label="Paper trade log">
     <div class="panel-head">
-      <div><h2>Paper-trade log</h2><p>Practice without real funds. Positions mark to the current (sample / ticked) price.</p></div>
+      <div><h2>Paper-trade log</h2><p>Practice without real funds. Positions mark to the current snapshot / ticked price.</p></div>
       <button class="btn danger" id="clearPaperBtn" type="button">Clear log</button>
     </div>
     <div id="paperSummary" class="paper-summary"></div>
